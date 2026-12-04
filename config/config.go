@@ -13,6 +13,7 @@ type Config struct {
 	ShutdownTimeout          time.Duration `split_words:"true" default:"60s"`
 	UpstreamHost             string        `split_words:"true" required:"true"`
 	UpstreamToken            string        `split_words:"true"`
+	UpstreamTokenFile        string        `split_words:"true"`
 	S3Bucket                 string        `split_words:"true" required:"true"`
 	S3Concurrency            int           `split_words:"true" default:"64"`
 	DebugMode                bool          `split_words:"true" default:"false"`

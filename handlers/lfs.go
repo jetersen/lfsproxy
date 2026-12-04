@@ -4,11 +4,13 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"log"
 	"net"
 	"net/http"
 	"net/url"
+	"os"
 	"strings"
 	"sync"
 	"time"
@@ -341,8 +343,19 @@ func (l *LFSHandler) getFromUpstream(ctx context.Context, batchRequest BatchRequ
 
 	req.Header.Set("Content-Type", "application/vnd.git-lfs+json")
 	req.Header.Set("Accept", "application/vnd.git-lfs+json")
-	if l.config.UpstreamToken != "" {
-		req.Header.Set("Authorization", "Bearer "+l.config.UpstreamToken)
+	token := l.config.UpstreamToken
+	if l.config.UpstreamTokenFile != "" {
+		data, err := os.ReadFile(l.config.UpstreamTokenFile)
+		if err != nil {
+			return nil, http.StatusInternalServerError, nil, err
+		}
+		token = strings.TrimSpace(string(data))
+		if token == "" {
+			return nil, http.StatusInternalServerError, nil, errors.New("upstream token file is empty")
+		}
+	}
+	if token != "" {
+		req.Header.Set("Authorization", "Bearer "+token)
 	} else if auth := headers.Get("Authorization"); auth != "" {
 		req.Header.Set("Authorization", auth)
 	}

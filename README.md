@@ -86,3 +86,5 @@ environment {
 ## Installing
 
 A [Helm chart](install/helm/lfsproxy) is provided for Kubernetes deployment. The service account must have an IAM role with S3 access (EKS Pod Identity or IRSA).
+
+Set `APP_UPSTREAM_TOKEN_FILE` to read a bearer token from disk on each upstream batch request. It takes precedence over `APP_UPSTREAM_TOKEN`.
